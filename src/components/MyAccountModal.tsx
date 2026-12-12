@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
+import { printOrderReceipt } from '../utils/receiptPrint';
 import { calculateRecommendedSize, type GarmentSize } from '../data/catalog';
 import { type OrderStatus } from '../types/store';
 import {
@@ -13,6 +14,7 @@ import {
   Trash2,
   UserCheck,
   ArrowRight,
+  Printer,
 } from 'lucide-react';
 
 interface MyAccountModalProps {
@@ -256,14 +258,24 @@ export function MyAccountModal({
                       ))}
                     </div>
 
-                    <div className="pt-2 border-t border-[#B88A43]/15 flex items-center justify-between text-[13px]">
+                    <div className="pt-2.5 border-t border-[#B88A43]/15 flex flex-wrap items-center justify-between gap-2 text-[13px]">
                       <span className="text-[#292329]/70 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-[#750C24]" />
                         {order.deliveryZone}: {order.customer.citySector}
                       </span>
-                      <span className="font-bold text-[15px] text-[#292329] tabular-nums">
-                        Total: ${order.total.toFixed(2)}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => printOrderReceipt(order)}
+                          className="px-2.5 py-1 rounded-md bg-[#FFF8F4] border border-[#B88A43]/40 text-[#750C24] text-[12px] font-semibold hover:bg-[#F3D9DF]/60 cursor-pointer inline-flex items-center gap-1"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>Comprobante PDF</span>
+                        </button>
+                        <span className="font-bold text-[15px] text-[#292329] tabular-nums">
+                          Total: ${order.total.toFixed(2)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 );

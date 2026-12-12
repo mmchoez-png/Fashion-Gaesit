@@ -6,6 +6,7 @@ import {
   useCallback,
   type ReactNode,
 } from 'react';
+import { type GarmentSize } from '../data/catalog';
 import {
   type ClientProfile,
   type Order,
@@ -16,6 +17,12 @@ import {
 const ORDERS_KEY = 'fashion_gaesit_orders_v1';
 const PROFILE_KEY = 'fashion_gaesit_profile_v1';
 const WISHLIST_KEY = 'fashion_gaesit_wishlist_v1';
+const INVENTORY_KEY = 'fashion_gaesit_inventory_v1';
+
+export interface ProductOverride {
+  price?: number;
+  sizes?: GarmentSize[];
+}
 
 const SEED_ORDERS: Order[] = [
   {
@@ -84,6 +91,9 @@ interface StoreContextValue {
   wishlistIds: string[];
   toggleWishlist: (productId: string, productName?: string) => void;
   isWishlisted: (productId: string) => boolean;
+  productOverrides: Record<string, ProductOverride>;
+  updateProductOverride: (productId: string, override: ProductOverride) => void;
+  resetProductOverrides: () => void;
   toasts: ToastMessage[];
   pushToast: (toast: Omit<ToastMessage, 'id'>) => void;
   dismissToast: (id: string) => void;
@@ -112,6 +122,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   );
 
+  const [productOverrides, setProductOverrides] = useState<Record<string, ProductOverride>>(() => {
+    try {
+      const saved = window.localStorage.getItem(INVENTORY_KEY);
+      return saved ? (JSON.parse(saved) as Record<string, ProductOverride>) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
     try {
       const saved = window.localStorage.getItem(WISHLIST_KEY);
@@ -130,6 +149,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           setOrders(JSON.parse(e.newValue) as Order[]);
         } catch {
           // Ignorar JSON inválido
+        }
+      }
+      if (e.key === INVENTORY_KEY) {
+        try {
+          setProductOverrides(e.newValue ? (JSON.parse(e.newValue) as Record<string, ProductOverride>) : {});
+        } catch {
+          // Ignorar
         }
       }
       if (e.key === PROFILE_KEY) {
@@ -163,6 +189,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Ignorar
     }
   }, [clientProfile]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(INVENTORY_KEY, JSON.stringify(productOverrides));
+    } catch {
+      // Ignorar
+    }
+  }, [productOverrides]);
 
   useEffect(() => {
     try {
@@ -243,6 +277,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [pushToast]
   );
 
+  const updateProductOverride = useCallback((productId: string, override: ProductOverride) => {
+    setProductOverrides((prev) => ({
+      ...prev,
+      [productId]: { ...prev[productId], ...override },
+    }));
+  }, []);
+
+  const resetProductOverrides = useCallback(() => {
+    setProductOverrides({});
+    pushToast({
+      title: 'Catálogo restablecido',
+      description: 'Precios y tallas originales restaurados.',
+      variant: 'info',
+    });
+  }, [pushToast]);
+
   const isWishlisted = useCallback(
     (productId: string) => wishlistIds.includes(productId),
     [wishlistIds]
@@ -260,6 +310,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         wishlistIds,
         toggleWishlist,
         isWishlisted,
+        productOverrides,
+        updateProductOverride,
+        resetProductOverrides,
         toasts,
         pushToast,
         dismissToast,

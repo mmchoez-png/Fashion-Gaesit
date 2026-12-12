@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { type Order, type OrderStatus } from '../types/store';
+import { PRODUCTS, type GarmentSize } from '../data/catalog';
 import { BrandLogo } from './BrandLogo';
+import { printOrderReceipt } from '../utils/receiptPrint';
+import { exportOrdersToCsv } from '../utils/exportOrdersCsv';
 import {
   DollarSign,
   PackageCheck,
@@ -16,6 +19,11 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
+  Printer,
+  FileSpreadsheet,
+  Sliders,
+  ClipboardList,
+  RotateCcw,
 } from 'lucide-react';
 
 const ALL_STATUSES: OrderStatus[] = [
@@ -26,10 +34,19 @@ const ALL_STATUSES: OrderStatus[] = [
   'Entregado',
 ];
 
+const ALL_SIZES: GarmentSize[] = ['M', 'L', 'XL', 'XXL'];
 const ADMIN_SESSION_KEY = 'fashion_gaesit_modista_auth_v1';
 
 export function AtelierAdminPage() {
-  const { orders, updateOrderStatus, addOrder, pushToast } = useStore();
+  const {
+    orders,
+    updateOrderStatus,
+    addOrder,
+    pushToast,
+    productOverrides,
+    updateProductOverride,
+    resetProductOverrides,
+  } = useStore();
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     try {
@@ -43,6 +60,7 @@ export function AtelierAdminPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [adminTab, setAdminTab] = useState<'orders' | 'inventory'>('orders');
   const [statusFilter, setStatusFilter] = useState<'ALL' | OrderStatus>('ALL');
 
   const handleLogin = (e: React.FormEvent) => {
@@ -88,7 +106,6 @@ export function AtelierAdminPage() {
     window.location.hash = '';
   };
 
-  // PANTALLA DE LOGIN DEL TALLER
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-[#FFF8F4] flex flex-col justify-between">
@@ -126,7 +143,7 @@ export function AtelierAdminPage() {
                 Portal de Modistas y Taller
               </h1>
               <p className="text-[12.5px] text-white/75">
-                Ingresa tus credenciales para gestionar órdenes, patronaje y entregas.
+                Ingresa tus credenciales para gestionar órdenes, inventario y entregas.
               </p>
             </div>
 
@@ -144,7 +161,8 @@ export function AtelierAdminPage() {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  autoComplete="off" placeholder="modista@fashiongaesit.ec"
+                  autoComplete="off"
+                  placeholder="modista@fashiongaesit.ec"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[14px] text-[#292329] focus-visible:outline-2 focus-visible:outline-[#750C24]"
                 />
               </div>
@@ -163,7 +181,8 @@ export function AtelierAdminPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="new-password" placeholder="••••••••••"
+                    autoComplete="new-password"
+                    placeholder="••••••••••"
                     className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[14px] text-[#292329] focus-visible:outline-2 focus-visible:outline-[#750C24]"
                   />
                   <button
@@ -191,7 +210,6 @@ export function AtelierAdminPage() {
                 <span>Ingresar al Panel del Taller</span>
               </button>
 
-              {/* Caja de credenciales para demostración académica */}
               <div className="pt-3 border-t border-[#B88A43]/25 flex items-center justify-between gap-2 text-[11.5px] text-[#292329]/70">
                 <div>
                   <span className="block font-semibold text-[#292329]">
@@ -223,7 +241,6 @@ export function AtelierAdminPage() {
     );
   }
 
-  // PANEL PRINCIPAL DEL TALLER (AUTENTICADO)
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
   const inProductionCount = orders.filter(
     (o) =>
@@ -278,6 +295,29 @@ export function AtelierAdminPage() {
     });
   };
 
+  const handleToggleProductSize = (productId: string, defaultSizes: GarmentSize[], size: GarmentSize) => {
+    const currentSizes = productOverrides[productId]?.sizes ?? defaultSizes;
+    const exists = currentSizes.includes(size);
+    if (exists && currentSizes.length === 1) {
+      pushToast({
+        title: 'Mínimo una talla activa',
+        description: 'Cada prenda debe mantener al menos una talla disponible.',
+        variant: 'info',
+      });
+      return;
+    }
+    const nextSizes = exists
+      ? currentSizes.filter((s) => s !== size)
+      : ALL_SIZES.filter((s) => [...currentSizes, size].includes(s));
+
+    updateProductOverride(productId, { sizes: nextSizes });
+    pushToast({
+      title: 'Disponibilidad actualizada',
+      description: `Talla ${size} ${exists ? 'pausada' : 'activada'} en tienda.`,
+      variant: 'success',
+    });
+  };
+
   const buildWhatsAppUpdateLink = (order: Order) => {
     const cleanPhone = order.customer.phone.replace(/\D/g, '');
     const intlPhone = cleanPhone.startsWith('0')
@@ -302,22 +342,38 @@ export function AtelierAdminPage() {
             />
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B88A43]">
-                Gestión Interna del Atelier · Sesion Activa: Modista
+                Gestión Interna del Atelier · Sesión Activa: Modista
               </p>
               <h1 className="font-editorial text-[22px] sm:text-[26px] font-bold leading-tight">
-                Control de Órdenes y Producción en Taller
+                Control de Órdenes e Inventario del Taller
               </h1>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                exportOrdersToCsv(orders);
+                pushToast({
+                  title: 'Reporte CSV descargado',
+                  description: `${orders.length} órdenes exportadas para Excel.`,
+                  variant: 'success',
+                });
+              }}
+              className="px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-1.5 border border-emerald-500/30"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>Exportar Excel (CSV)</span>
+            </button>
+
             <button
               type="button"
               onClick={handleSimulateOrder}
               className="px-3.5 py-2 rounded-lg bg-[#750C24] hover:bg-[#5C081B] text-white text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-1.5 border border-[#B88A43]/40"
             >
               <PlusCircle className="w-4 h-4 text-[#B88A43]" />
-              <span>Simular Pedido Demo</span>
+              <span>Simular Pedido</span>
             </button>
 
             <a
@@ -333,10 +389,10 @@ export function AtelierAdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-red-900/70 text-white/90 text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              className="px-3 py-2 rounded-lg bg-white/10 hover:bg-red-900/70 text-white/90 text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-1.5"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Cerrar Sesión</span>
+              <span>Salir</span>
             </button>
           </div>
         </div>
@@ -386,140 +442,302 @@ export function AtelierAdminPage() {
           </div>
         </div>
 
-        {/* Filtros por Estado */}
-        <div className="p-2 rounded-xl bg-[#F3D9DF]/55 border border-[#B88A43]/25 flex items-center gap-2 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('ALL')}
-            className={`px-3.5 py-2 rounded-lg text-[12.5px] font-semibold whitespace-nowrap cursor-pointer ${
-              statusFilter === 'ALL'
-                ? 'bg-[#292329] text-white'
-                : 'bg-white text-[#292329]/75 hover:text-[#292329]'
-            }`}
-          >
-            Todos ({orders.length})
-          </button>
-          {ALL_STATUSES.map((st) => {
-            const count = orders.filter((o) => o.status === st).length;
-            return (
+        {/* Selector Principal de Módulo: Órdenes vs Inventario */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#B88A43]/30 pb-3">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setAdminTab('orders')}
+              className={`px-4 py-2.5 rounded-xl text-[13.5px] font-semibold cursor-pointer inline-flex items-center gap-2 transition-colors ${
+                adminTab === 'orders'
+                  ? 'bg-[#750C24] text-white shadow-xs'
+                  : 'bg-white text-[#292329]/80 border border-[#B88A43]/30 hover:text-[#750C24]'
+              }`}
+            >
+              <ClipboardList className="w-4 h-4" />
+              <span>Órdenes de Confección ({orders.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAdminTab('inventory')}
+              className={`px-4 py-2.5 rounded-xl text-[13.5px] font-semibold cursor-pointer inline-flex items-center gap-2 transition-colors ${
+                adminTab === 'inventory'
+                  ? 'bg-[#750C24] text-white shadow-xs'
+                  : 'bg-white text-[#292329]/80 border border-[#B88A43]/30 hover:text-[#750C24]'
+              }`}
+            >
+              <Sliders className="w-4 h-4" />
+              <span>Inventario, Precios y Tallas ({PRODUCTS.length})</span>
+            </button>
+          </div>
+
+          {adminTab === 'inventory' && Object.keys(productOverrides).length > 0 && (
+            <button
+              type="button"
+              onClick={resetProductOverrides}
+              className="px-3.5 py-2 rounded-lg bg-white border border-[#B88A43]/40 text-[#750C24] text-[12.5px] font-semibold hover:bg-[#F3D9DF]/50 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Restaurar valores originales</span>
+            </button>
+          )}
+        </div>
+
+        {adminTab === 'orders' ? (
+          <>
+            {/* Filtros por Estado */}
+            <div className="p-2 rounded-xl bg-[#F3D9DF]/55 border border-[#B88A43]/25 flex items-center gap-2 overflow-x-auto">
               <button
-                key={st}
                 type="button"
-                onClick={() => setStatusFilter(st)}
+                onClick={() => setStatusFilter('ALL')}
                 className={`px-3.5 py-2 rounded-lg text-[12.5px] font-semibold whitespace-nowrap cursor-pointer ${
-                  statusFilter === st
-                    ? 'bg-[#750C24] text-white'
-                    : 'bg-white text-[#292329]/75 hover:text-[#750C24]'
+                  statusFilter === 'ALL'
+                    ? 'bg-[#292329] text-white'
+                    : 'bg-white text-[#292329]/75 hover:text-[#292329]'
                 }`}
               >
-                {st} ({count})
+                Todos ({orders.length})
               </button>
-            );
-          })}
-        </div>
-
-        {/* Listado de Órdenes */}
-        <div className="space-y-4">
-          {visibleOrders.map((order) => (
-            <div
-              key={order.id}
-              className="bg-white rounded-2xl p-5 sm:p-6 border border-[#B88A43]/30 shadow-xs space-y-4"
-            >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#B88A43]/15">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-editorial text-[22px] font-bold text-[#750C24]">
-                      {order.id}
-                    </span>
-                    <span className="text-[14px] font-semibold text-[#292329]">
-                      · {order.customer.fullName}
-                    </span>
-                    <span className="text-[12.5px] text-[#292329]/60">
-                      ({order.customer.phone})
-                    </span>
-                  </div>
-                  <p className="text-[12.5px] text-[#292329]/70 mt-0.5">
-                    {order.deliveryZone}: {order.customer.citySector} · Pago:{' '}
-                    <strong>{order.paymentMethod}</strong> · Total:{' '}
-                    <strong className="text-[#B88A43]">
-                      ${order.total.toFixed(2)}
-                    </strong>
-                  </p>
-                </div>
-
-                {/* Selector de avance en taller */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <label
-                    htmlFor={`status-${order.id}`}
-                    className="text-[12px] font-semibold text-[#292329]/70"
+              {ALL_STATUSES.map((st) => {
+                const count = orders.filter((o) => o.status === st).length;
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`px-3.5 py-2 rounded-lg text-[12.5px] font-semibold whitespace-nowrap cursor-pointer ${
+                      statusFilter === st
+                        ? 'bg-[#750C24] text-white'
+                        : 'bg-white text-[#292329]/75 hover:text-[#750C24]'
+                    }`}
                   >
-                    Estado en Taller:
-                  </label>
-                  <select
-                    id={`status-${order.id}`}
-                    value={order.status}
-                    onChange={(e) =>
-                      updateOrderStatus(order.id, e.target.value as OrderStatus)
-                    }
-                    className="px-3.5 py-2 rounded-lg bg-[#FFF8F4] border border-[#750C24]/40 text-[13px] font-semibold text-[#750C24] cursor-pointer"
-                  >
-                    {ALL_STATUSES.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-
-                  <a
-                    href={buildWhatsAppUpdateLink(order)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5"
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Notificar Clienta</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Prendas de la orden */}
-              <div className="space-y-2 text-[13.5px]">
-                {order.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-2 bg-[#FFF8F4] px-4 py-2.5 rounded-xl border border-[#B88A43]/20"
-                  >
-                    <div>
-                      <span className="font-semibold text-[#292329]">
-                        {item.quantity}x {item.name}
-                      </span>{' '}
-                      <span className="text-[12.5px] font-medium text-[#750C24]">
-                        [{item.sizeLabel}]
-                      </span>
-                      {item.bespokeDetails && (
-                        <p className="text-[12px] text-[#292329]/70 mt-0.5">
-                          {item.bespokeDetails}
-                        </p>
-                      )}
-                    </div>
-                    <span className="font-bold text-[#292329] tabular-nums">
-                      ${(item.price * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {order.customer.notes && (
-                <p className="text-[12.5px] text-[#292329]/75 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#B88A43] shrink-0" />
-                  <span>
-                    <strong>Nota de clienta:</strong> {order.customer.notes}
-                  </span>
-                </p>
-              )}
+                    {st} ({count})
+                  </button>
+                );
+              })}
             </div>
-          ))}
-        </div>
+
+            {/* Listado de Órdenes */}
+            <div className="space-y-4">
+              {visibleOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="bg-white rounded-2xl p-5 sm:p-6 border border-[#B88A43]/30 shadow-xs space-y-4"
+                >
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-[#B88A43]/15">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-editorial text-[22px] font-bold text-[#750C24]">
+                          {order.id}
+                        </span>
+                        <span className="text-[14px] font-semibold text-[#292329]">
+                          · {order.customer.fullName}
+                        </span>
+                        <span className="text-[12.5px] text-[#292329]/60">
+                          ({order.customer.phone})
+                        </span>
+                      </div>
+                      <p className="text-[12.5px] text-[#292329]/70 mt-0.5">
+                        {order.deliveryZone}: {order.customer.citySector} · Pago:{' '}
+                        <strong>{order.paymentMethod}</strong> · Total:{' '}
+                        <strong className="text-[#B88A43]">
+                          ${order.total.toFixed(2)}
+                        </strong>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label
+                        htmlFor={`status-${order.id}`}
+                        className="text-[12px] font-semibold text-[#292329]/70"
+                      >
+                        Estado:
+                      </label>
+                      <select
+                        id={`status-${order.id}`}
+                        value={order.status}
+                        onChange={(e) =>
+                          updateOrderStatus(order.id, e.target.value as OrderStatus)
+                        }
+                        className="px-3 py-2 rounded-lg bg-[#FFF8F4] border border-[#750C24]/40 text-[12.5px] font-semibold text-[#750C24] cursor-pointer"
+                      >
+                        {ALL_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => printOrderReceipt(order)}
+                        className="px-3 py-2 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/45 text-[#292329] hover:bg-[#F3D9DF]/50 text-[12.5px] font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-[#750C24]" />
+                        <span>PDF</span>
+                      </button>
+
+                      <a
+                        href={buildWhatsAppUpdateLink(order)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>Notificar Clienta</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 text-[13.5px]">
+                    {order.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-2 bg-[#FFF8F4] px-4 py-2.5 rounded-xl border border-[#B88A43]/20"
+                      >
+                        <div>
+                          <span className="font-semibold text-[#292329]">
+                            {item.quantity}x {item.name}
+                          </span>{' '}
+                          <span className="text-[12.5px] font-medium text-[#750C24]">
+                            [{item.sizeLabel}]
+                          </span>
+                          {item.bespokeDetails && (
+                            <p className="text-[12px] text-[#292329]/70 mt-0.5">
+                              {item.bespokeDetails}
+                            </p>
+                          )}
+                        </div>
+                        <span className="font-bold text-[#292329] tabular-nums">
+                          ${(item.price * item.quantity).toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {order.customer.notes && (
+                    <p className="text-[12.5px] text-[#292329]/75 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#B88A43] shrink-0" />
+                      <span>
+                        <strong>Nota de clienta:</strong> {order.customer.notes}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          /* PESTAÑA DE INVENTARIO, PRECIOS Y TALLAS ACTIVAS */
+          <div className="bg-white rounded-2xl border border-[#B88A43]/30 shadow-xs overflow-hidden">
+            <div className="px-6 py-4 bg-[#FFF8F4] border-b border-[#B88A43]/25">
+              <h2 className="font-editorial text-[22px] font-bold text-[#292329]">
+                Control de Stock por Talla y Precio en Tienda
+              </h2>
+              <p className="text-[13px] text-[#292329]/70">
+                Los cambios que realices aquí se reflejan automáticamente en la tienda pública.
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#B88A43]/20">
+              {PRODUCTS.map((product) => {
+                const currentPrice =
+                  productOverrides[product.id]?.price ?? product.price;
+                const activeSizes =
+                  productOverrides[product.id]?.sizes ?? product.sizes;
+
+                return (
+                  <div
+                    key={product.id}
+                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-16 h-16 rounded-xl object-cover object-top border border-[#B88A43]/30 shrink-0"
+                      />
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-[#B88A43]">
+                          {product.category}
+                        </span>
+                        <h3 className="font-editorial text-[20px] font-bold text-[#292329]">
+                          {product.name}
+                        </h3>
+                        <p className="text-[12px] text-[#292329]/65">
+                          {product.textile}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-5">
+                      {/* Control de Tallas Activas */}
+                      <div>
+                        <span className="block text-[11px] font-semibold uppercase text-[#292329]/60 mb-1.5">
+                          Tallas Disponibles (clic para activar/pausar)
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {ALL_SIZES.map((sz) => {
+                            const isActive = activeSizes.includes(sz);
+                            return (
+                              <button
+                                key={sz}
+                                type="button"
+                                onClick={() =>
+                                  handleToggleProductSize(
+                                    product.id,
+                                    product.sizes,
+                                    sz
+                                  )
+                                }
+                                className={`w-10 h-9 rounded-lg text-[12.5px] font-bold border transition-colors cursor-pointer ${
+                                  isActive
+                                    ? 'bg-[#750C24] text-white border-[#750C24]'
+                                    : 'bg-[#FFF8F4] text-[#292329]/40 border-[#B88A43]/30 line-through'
+                                }`}
+                              >
+                                {sz}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Control de Precio USD */}
+                      <div>
+                        <label
+                          htmlFor={`price-${product.id}`}
+                          className="block text-[11px] font-semibold uppercase text-[#292329]/60 mb-1.5"
+                        >
+                          Precio PVP (USD)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[14px] font-bold text-[#B88A43]">$</span>
+                          <input
+                            id={`price-${product.id}`}
+                            type="number"
+                            min={10}
+                            max={500}
+                            step="0.50"
+                            value={currentPrice}
+                            onChange={(e) => {
+                              const val = Number(e.target.value);
+                              if (!Number.isNaN(val) && val >= 1) {
+                                updateProductOverride(product.id, { price: val });
+                              }
+                            }}
+                            className="w-24 px-3 py-1.5 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[14px] font-bold text-[#292329] tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

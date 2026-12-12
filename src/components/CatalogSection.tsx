@@ -57,7 +57,17 @@ export function CatalogSection({
   onQuickView,
   onOpenFabricSwatches,
 }: CatalogSectionProps) {
-  const { wishlistIds, toggleWishlist } = useStore();
+  const { wishlistIds, toggleWishlist, productOverrides } = useStore();
+
+  const effectiveProducts: Product[] = PRODUCTS.map((p) => {
+    const override = productOverrides[p.id];
+    if (!override) return p;
+    return {
+      ...p,
+      price: override.price ?? p.price,
+      sizes: override.sizes && override.sizes.length > 0 ? override.sizes : p.sizes,
+    };
+  });
 
   const [cardSizes, setCardSizes] = useState<Record<string, GarmentSize>>({});
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
@@ -67,7 +77,7 @@ export function CatalogSection({
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredProducts = PRODUCTS.filter((product) => {
+  const filteredProducts = effectiveProducts.filter((product) => {
     const matchCategory =
       selectedCategory === 'Todas' || product.category === selectedCategory;
     const matchSize =
@@ -90,7 +100,7 @@ export function CatalogSection({
     if (selectedSize !== 'ALL' && product.sizes.includes(selectedSize)) {
       return selectedSize;
     }
-    return cardSizes[product.id] ?? 'L';
+    return cardSizes[product.id] && product.sizes.includes(cardSizes[product.id]) ? cardSizes[product.id] : (product.sizes[0] ?? 'L');
   };
 
   const handleQuickAdd = (product: Product) => {

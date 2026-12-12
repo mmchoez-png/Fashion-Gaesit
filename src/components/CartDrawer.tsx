@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { type CartItem } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
 import { useStore } from '../context/StoreContext';
+import { printOrderReceipt } from '../utils/receiptPrint';
 import {
   type DeliveryZone,
   type Order,
@@ -16,6 +17,7 @@ import {
   CheckCircle2,
   MessageCircle,
   Copy,
+  Printer,
   CreditCard,
   ShieldCheck,
 } from 'lucide-react';
@@ -311,14 +313,25 @@ export function CartDrawer({
                   Enviar Comprobante por WhatsApp
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleCopyReceipt}
-                  className="w-full py-2.5 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[#292329] text-[13px] font-semibold cursor-pointer hover:bg-[#F3D9DF]/50 flex items-center justify-center gap-2"
-                >
-                  <Copy className="w-4 h-4 text-[#750C24]" />
-                  Copiar Detalle de Orden
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => printOrderReceipt(confirmedOrder)}
+                    className="py-2.5 px-3 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[#292329] text-[12.5px] font-semibold cursor-pointer hover:bg-[#F3D9DF]/50 flex items-center justify-center gap-1.5"
+                  >
+                    <Printer className="w-4 h-4 text-[#750C24]" />
+                    <span>Comprobante PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyReceipt}
+                    className="py-2.5 px-3 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[#292329] text-[12.5px] font-semibold cursor-pointer hover:bg-[#F3D9DF]/50 flex items-center justify-center gap-1.5"
+                  >
+                    <Copy className="w-4 h-4 text-[#750C24]" />
+                    <span>Copiar Texto</span>
+                  </button>
+                </div>
 
                 <button
                   type="button"
