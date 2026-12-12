@@ -96,11 +96,11 @@ export function FloatingAtelierWidget({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#292329] text-white border border-[#B88A43]/70 shadow-lg hover:bg-[#750C24] transition-all cursor-pointer group"
+        className="inline-flex items-center gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full bg-[#292329] text-white border border-[#B88A43]/70 shadow-lg hover:bg-[#750C24] transition-all cursor-pointer group"
       >
         <span className="w-2.5 h-2.5 rounded-full bg-[#B88A43] animate-pulse" />
         <MessageCircle className="w-4 h-4 text-[#B88A43] group-hover:text-white" />
-        <span className="text-xs font-semibold tracking-wide">Asesoría &amp; Taller</span>
+        <span className="text-xs font-semibold tracking-wide"><span className="hidden sm:inline">Asesoría &amp; Taller</span></span>
       </button>
     </div>
   );

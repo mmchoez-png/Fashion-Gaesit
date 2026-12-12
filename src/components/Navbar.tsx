@@ -33,7 +33,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFF8F4]/95 backdrop-blur-md border-b border-[#B88A43]/20">
-      <div className="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-10 h-[68px] sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+      <div className="max-w-[1320px] mx-auto px-2.5 sm:px-6 lg:px-10 h-[68px] sm:h-[72px] flex items-center justify-between gap-1.5 sm:gap-4 lg:gap-8">
         {/* Zone 1: Brand Logo */}
         <a
           href="#inicio"
@@ -59,7 +59,7 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Account + Bag Counter + Primary Action */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => onOpenAccount('orders')}
@@ -124,7 +124,7 @@ export function Navbar({
                 key={link.href}
                 href={link.href}
                 onClick={handleLinkClick}
-                className="px-3 py-2.5 rounded-lg text-[15px] font-medium text-[#292329] hover:bg-[#F3D9DF]/60 transition-colors"
+                className="px-2 py-1.5 sm:px-3 sm:py-2.5 rounded-lg text-[15px] font-medium text-[#292329] hover:bg-[#F3D9DF]/60 transition-colors"
               >
                 {link.label}
               </a>

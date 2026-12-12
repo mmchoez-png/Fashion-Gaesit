@@ -17,7 +17,7 @@ export function BrandLogo({
   const circleSize = size === 'sm' ? 'w-12 h-12' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16';
 
   return (
-    <div className={`flex items-center gap-3.5 group cursor-pointer ${className}`}>
+    <div className={`flex items-center gap-2 sm:gap-3.5 group cursor-pointer ${className}`}>
       {/* Sello circular sin recuadro interior */}
       <div
         className={`${circleSize} rounded-full overflow-hidden bg-white border-2 border-[#B88A43]/70 shadow-sm p-1.5 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
@@ -31,7 +31,7 @@ export function BrandLogo({
 
       <div className="flex flex-col leading-tight">
         <span
-          className="font-editorial text-[22px] font-bold tracking-tight whitespace-nowrap"
+          className="font-editorial text-[17px] sm:text-[22px] font-bold tracking-tight whitespace-nowrap"
           style={{ color: textColor }}
         >
           Fashion Gaesit
