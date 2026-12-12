@@ -50,47 +50,54 @@ export function ProductQuickViewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#292329]/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#292329]/70 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="quickview-title"
     >
       <div
-        className="relative w-full max-w-4xl bg-[#FFF8F4] rounded-2xl border border-[#B88A43]/50 shadow-2xl overflow-hidden max-h-[90vh] grid grid-cols-1 md:grid-cols-2"
+        className="relative w-full max-w-4xl bg-[#FFF8F4] rounded-2xl border border-[#B88A43]/50 shadow-2xl overflow-hidden flex flex-col md:flex-row"
+        style={{ maxHeight: '90vh' }}
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar vista rápida"
-          className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white/95 border border-[#B88A43]/40 text-[#292329] flex items-center justify-center shadow-sm hover:bg-[#750C24] hover:text-white transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-white/95 border border-[#B88A43]/40 text-[#292329] flex items-center justify-center shadow-md hover:bg-[#750C24] hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Columna 1: Imagen contenida estrictamente al 50% en escritorio */}
-        <div className="relative w-full h-60 sm:h-72 md:h-full md:min-h-[460px] bg-[#F3D9DF]/40 overflow-hidden">
+        {/* Columna Izquierda: Imagen bloqueada al 50% en escritorio y altura controlada en móvil */}
+        <div
+          className="relative w-full md:w-1/2 shrink-0 overflow-hidden bg-[#F3D9DF]/40 h-56 sm:h-72 md:h-auto md:min-h-[460px]"
+          style={{ flexBasis: '50%' }}
+        >
           <ResilientImage
             src={product.image}
             alt={product.name}
             fallbackTitle={product.name}
-            className={`absolute inset-0 w-full h-full object-cover ${product.imageClassName ?? 'object-top'}`}
+            className={`w-full h-full object-cover block ${product.imageClassName ?? 'object-top'}`}
           />
           <span className="absolute bottom-3 left-3 z-10 px-3 py-1 rounded-md bg-[#292329]/90 text-white text-[11px] font-semibold tracking-wider uppercase">
             {product.category} · Patronaje Real
           </span>
         </div>
 
-        {/* Columna 2: Detalles completos con scroll interno limpio */}
-        <div className="min-w-0 p-5 sm:p-7 overflow-y-auto max-h-[calc(90vh-15rem)] md:max-h-[90vh] flex flex-col justify-between gap-5">
-          <div className="pr-4">
+        {/* Columna Derecha: Detalles con ancho estricto y scroll vertical */}
+        <div
+          className="w-full md:w-1/2 min-w-0 p-5 sm:p-7 overflow-y-auto flex flex-col justify-between gap-5"
+          style={{ flexBasis: '50%', minWidth: 0 }}
+        >
+          <div className="pr-5">
             <p className="text-[12px] font-semibold text-[#B88A43] uppercase tracking-wider">
               {product.textile}
             </p>
             <h3
               id="quickview-title"
-              className="font-editorial text-2xl sm:text-[26px] font-bold text-[#750C24] leading-tight mt-1"
+              className="font-editorial text-xl sm:text-[25px] font-bold text-[#750C24] leading-tight mt-1"
             >
               {product.name}
             </h3>
@@ -105,7 +112,7 @@ export function ProductQuickViewModal({
 
             {/* Selector de talla */}
             <div className="mt-5">
-              <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#292329]">
                   Elige tu talla real:
                 </span>
@@ -140,15 +147,15 @@ export function ProductQuickViewModal({
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2 rounded-lg bg-[#FFF8F4]">
                   <span className="block text-[10px] text-[#292329]/60 uppercase">Busto</span>
-                  <strong className="text-[#292329] text-[11.5px] sm:text-xs">{spec.bust}</strong>
+                  <strong className="text-[#292329] text-[11px] sm:text-xs">{spec.bust}</strong>
                 </div>
                 <div className="p-2 rounded-lg bg-[#FFF8F4]">
                   <span className="block text-[10px] text-[#292329]/60 uppercase">Cintura</span>
-                  <strong className="text-[#292329] text-[11.5px] sm:text-xs">{spec.waist}</strong>
+                  <strong className="text-[#292329] text-[11px] sm:text-xs">{spec.waist}</strong>
                 </div>
                 <div className="p-2 rounded-lg bg-[#FFF8F4]">
                   <span className="block text-[10px] text-[#292329]/60 uppercase">Cadera</span>
-                  <strong className="text-[#292329] text-[11.5px] sm:text-xs">{spec.hip}</strong>
+                  <strong className="text-[#292329] text-[11px] sm:text-xs">{spec.hip}</strong>
                 </div>
               </div>
             </div>
