@@ -135,7 +135,7 @@ export function CatalogSection({
             <div
               role="tablist"
               aria-label="Filtrar prendas por categoría"
-              className="flex items-center gap-1 p-1 rounded-lg bg-[#F3D9DF] border border-[#B88A43]/30 overflow-x-auto"
+              className="flex items-center gap-1 p-1 rounded-lg bg-[#F3D9DF] border border-[#B88A43]/30 flex-wrap no-scrollbar"
             >
               {CATEGORIES.map((category) => {
                 const isActive = !onlyFavorites && selectedCategory === category;
