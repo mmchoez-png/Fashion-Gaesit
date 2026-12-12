@@ -1,4 +1,4 @@
-import logoOriginal from '../assets/images/logo-fashion-gaesit.png';
+const logoOriginal = "./assets/images/logo-fashion-gaesit.png";
 
 interface BrandLogoProps {
   color?: string; // e.g. #750C24 or #FFFFFF
