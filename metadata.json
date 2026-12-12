@@ -1,0 +1,6 @@
+{
+  "name": "Fashion Gaesit — Atelier & Tallas Reales",
+  "description": "Tienda de moda femenina en tallas reales (M a XXL) y taller de confección personalizada a la medida en Guayaquil, Ecuador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
