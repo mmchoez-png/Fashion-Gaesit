@@ -124,6 +124,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
+    const handleStorageSync = (e: StorageEvent) => {
+      if (e.key === ORDERS_KEY && e.newValue) {
+        try {
+          setOrders(JSON.parse(e.newValue) as Order[]);
+        } catch {
+          // Ignorar JSON inválido
+        }
+      }
+      if (e.key === PROFILE_KEY) {
+        try {
+          setClientProfile(e.newValue ? (JSON.parse(e.newValue) as ClientProfile) : null);
+        } catch {
+          // Ignorar
+        }
+      }
+    };
+    window.addEventListener('storage', handleStorageSync);
+    return () => window.removeEventListener('storage', handleStorageSync);
+  }, []);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
     } catch {

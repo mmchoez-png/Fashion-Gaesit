@@ -6,14 +6,12 @@ interface FooterProps {
   onSelectCategory: (cat: GarmentCategory) => void;
   onOpenPolicyModal: (topic: 'reajustes' | 'envios') => void;
   onOpenModistaModal: () => void;
-  onOpenAdminModal: () => void;
 }
 
 export function Footer({
   onSelectCategory,
   onOpenPolicyModal,
   onOpenModistaModal,
-  onOpenAdminModal,
 }: FooterProps) {
   const handleCatalogJump = (cat: GarmentCategory) => {
     onSelectCategory(cat);
@@ -176,7 +174,7 @@ export function Footer({
       {/* Sección Inferior en Carbón #292329 (Cierre bicolor elegante) */}
       <div className="bg-[#292329] text-white/80 py-5">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px]">
-          <div className="flex flex-wrap items-center gap-4"><p>© {new Date().getFullYear()} Fashion Gaesit · Guayaquil, Ecuador.</p><button type="button" onClick={onOpenAdminModal} className="px-2.5 py-1 rounded-md bg-white/10 text-white/90 hover:bg-[#750C24] hover:text-white transition-colors cursor-pointer font-medium">Panel del Taller (Modista)</button></div>
+          <div className="flex flex-wrap items-center gap-4"><p>© {new Date().getFullYear()} Fashion Gaesit · Guayaquil, Ecuador.</p><a href="#/admin-taller" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-md bg-white/10 text-white/90 hover:bg-[#750C24] hover:text-white transition-colors font-medium inline-flex items-center gap-1">Panel del Taller (Modista)</a></div>
           <p className="text-[#B88A43] font-medium">Tallas reales M–XXL y patronaje artesanal a medida.</p>
         </div>
       </div>

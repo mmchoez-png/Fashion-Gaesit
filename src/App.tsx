@@ -13,7 +13,7 @@ import { ProductQuickViewModal } from './components/ProductQuickViewModal';
 import { FloatingAtelierWidget } from './components/FloatingAtelierWidget';
 import { MyAccountModal } from './components/MyAccountModal';
 import { FabricSwatchModal } from './components/FabricSwatchModal';
-import { AtelierAdminModal } from './components/AtelierAdminModal';
+import { AtelierAdminPage } from './components/AtelierAdminPage';
 import { useStore } from './context/StoreContext';
 import {
   ArticleModal,
@@ -65,7 +65,7 @@ export default function App() {
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isFabricModalOpen, setIsFabricModalOpen] = useState(false);
-  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => window.location.hash === '#/admin-taller');
   const [accountModalState, setAccountModalState] = useState<{
     isOpen: boolean;
     tab: 'orders' | 'profile';
@@ -80,14 +80,21 @@ export default function App() {
   );
 
   useEffect(() => {
+    const handleHashChange = () => {
+      setIsAdminRoute(window.location.hash === '#/admin-taller');
+    };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
-        setIsAdminModalOpen((prev) => !prev);
+        window.open('#/admin-taller', '_blank', 'noopener,noreferrer');
       }
     };
+    window.addEventListener('hashchange', handleHashChange);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const scrollToSection = (id: string) => {
@@ -176,6 +183,10 @@ export default function App() {
     scrollToSection('atelier');
   };
 
+  if (isAdminRoute) {
+    return <AtelierAdminPage />;
+  }
+
   const totalCartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
@@ -229,7 +240,6 @@ export default function App() {
         onSelectCategory={setSelectedCategory}
         onOpenPolicyModal={setPolicyTopic}
         onOpenModistaModal={() => setIsModistaOpen(true)}
-        onOpenAdminModal={() => setIsAdminModalOpen(true)}
       />
 
       <CartDrawer
@@ -281,11 +291,6 @@ export default function App() {
           setAtelierPreselectedTextile(textileName);
           scrollToSection('atelier');
         }}
-      />
-
-      <AtelierAdminModal
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
       />
 
       <FloatingAtelierWidget
