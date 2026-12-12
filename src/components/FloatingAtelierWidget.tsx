@@ -15,9 +15,9 @@ export function FloatingAtelierWidget({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-3">
       {open && (
-        <div className="w-80 bg-[#FFF8F4] rounded-2xl border border-[#B88A43]/60 shadow-2xl overflow-hidden">
+        <div className="w-[calc(100vw-2rem)] max-w-80 bg-[#FFF8F4] rounded-2xl border border-[#B88A43]/60 shadow-2xl overflow-hidden">
           <div className="bg-[#750C24] text-white p-4 flex items-center justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-wider text-[#F3D9DF]">
@@ -96,11 +96,14 @@ export function FloatingAtelierWidget({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full bg-[#292329] text-white border border-[#B88A43]/70 shadow-lg hover:bg-[#750C24] transition-all cursor-pointer group"
+        aria-label="Asesoría y Taller"
+        className="inline-flex items-center justify-center sm:gap-2.5 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-[#292329] text-white border border-[#B88A43]/70 shadow-lg hover:bg-[#750C24] transition-all cursor-pointer group"
       >
-        <span className="w-2.5 h-2.5 rounded-full bg-[#B88A43] animate-pulse" />
-        <MessageCircle className="w-4 h-4 text-[#B88A43] group-hover:text-white" />
-        <span className="text-xs font-semibold tracking-wide"><span className="hidden sm:inline">Asesoría &amp; Taller</span></span>
+        <span className="hidden sm:inline-block w-2.5 h-2.5 rounded-full bg-[#B88A43] animate-pulse" />
+        <MessageCircle className="w-5 h-5 sm:w-4 sm:h-4 text-[#B88A43] group-hover:text-white" />
+        <span className="hidden sm:inline text-xs font-semibold tracking-wide">
+          Asesoría &amp; Taller
+        </span>
       </button>
     </div>
   );

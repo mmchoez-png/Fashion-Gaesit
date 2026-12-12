@@ -32,12 +32,12 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FFF8F4]/95 backdrop-blur-md border-b border-[#B88A43]/20">
-      <div className="max-w-[1320px] mx-auto px-2.5 sm:px-6 lg:px-10 h-[68px] sm:h-[72px] flex items-center justify-between gap-1.5 sm:gap-4 lg:gap-8">
+    <header className="sticky top-0 z-40 w-full bg-[#FFF8F4]/95 backdrop-blur-md border-b border-[#B88A43]/20">
+      <div className="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-10 h-[64px] sm:h-[72px] flex items-center justify-between gap-2 lg:gap-8">
         {/* Zone 1: Brand Logo */}
         <a
           href="#inicio"
-          className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#750C24] rounded-md"
+          className="min-w-0 shrink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#750C24] rounded-md"
         >
           <BrandLogo color="#750C24" textColor="#292329" subtextColor="#666666" size="md" />
         </a>
@@ -59,19 +59,19 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Account + Bag Counter + Primary Action */}
-        <div className="flex items-center gap-1.5 sm:gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => onOpenAccount('orders')}
             aria-label="Mis pedidos y medidas guardadas"
-            className="inline-flex items-center gap-2 h-11 px-3 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] hover:border-[#750C24] hover:bg-[#F3D9DF]/40 transition-colors duration-150 cursor-pointer text-[13px] font-medium"
+            className="relative inline-flex items-center justify-center gap-1.5 h-9 sm:h-11 px-2 sm:px-3 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] hover:border-[#750C24] hover:bg-[#F3D9DF]/40 transition-colors duration-150 cursor-pointer text-[13px] font-medium"
           >
-            <User className="w-4 h-4 text-[#750C24]" strokeWidth={1.85} />
+            <User className="w-4 h-4 text-[#750C24] shrink-0" strokeWidth={1.85} />
             <span className="hidden md:inline max-w-[110px] truncate">
               {clientProfile ? clientProfile.name.split(' ')[0] : 'Mis Pedidos'}
             </span>
             {orders.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-[#F3D9DF] text-[#750C24] text-[11px] font-semibold tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#F3D9DF] text-[#750C24] text-[10px] sm:text-[11px] font-semibold tabular-nums">
                 {orders.length}
               </span>
             )}
@@ -81,11 +81,11 @@ export function Navbar({
             type="button"
             onClick={onOpenCart}
             aria-label={`Abrir bolsa de compras (${cartCount} artículos)`}
-            className="relative inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] hover:border-[#750C24] hover:bg-[#F3D9DF]/40 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#750C24]"
+            className="relative inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] hover:border-[#750C24] hover:bg-[#F3D9DF]/40 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#750C24]"
           >
-            <ShoppingBag className="w-5 h-5 text-[#292329]" strokeWidth={1.75} />
+            <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-[#292329]" strokeWidth={1.75} />
             <span
-              className={`absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center transition-transform duration-150 ${
+              className={`absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] px-1 rounded-full text-[10px] sm:text-[11px] font-semibold tabular-nums flex items-center justify-center transition-transform duration-150 ${
                 cartCount > 0
                   ? 'bg-[#750C24] text-white scale-100'
                   : 'bg-[#292329]/15 text-[#292329] scale-95'
@@ -108,23 +108,23 @@ export function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] cursor-pointer"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer Menu */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#B88A43]/20 bg-[#FFF8F4] px-4 py-4 space-y-2">
+        <div className="lg:hidden border-t border-[#B88A43]/20 bg-[#FFF8F4] px-4 py-4 space-y-2 shadow-lg">
           <nav aria-label="Menú móvil" className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={handleLinkClick}
-                className="px-2 py-1.5 sm:px-3 sm:py-2.5 rounded-lg text-[15px] font-medium text-[#292329] hover:bg-[#F3D9DF]/60 transition-colors"
+                className="px-3 py-2.5 rounded-lg text-[15px] font-medium text-[#292329] hover:bg-[#F3D9DF]/60 transition-colors"
               >
                 {link.label}
               </a>
