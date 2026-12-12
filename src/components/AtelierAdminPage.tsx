@@ -3,7 +3,6 @@ import { useStore } from '../context/StoreContext';
 import { type Order, type OrderStatus } from '../types/store';
 import { BrandLogo } from './BrandLogo';
 import {
-  Scissors,
   DollarSign,
   PackageCheck,
   Clock,
@@ -11,7 +10,6 @@ import {
   MessageSquare,
   Sparkles,
   CheckCircle2,
-  Lock,
   LogOut,
   ExternalLink,
   KeyRound,
@@ -112,8 +110,14 @@ export function AtelierAdminPage() {
         <main className="flex-1 flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-white rounded-2xl border border-[#B88A43]/40 shadow-xl overflow-hidden">
             <div className="bg-[#292329] text-white px-6 py-6 text-center space-y-2">
-              <div className="w-12 h-12 rounded-full bg-[#750C24] border border-[#B88A43] flex items-center justify-center mx-auto">
-                <Lock className="w-5 h-5 text-[#B88A43]" />
+              <div className="flex justify-center pb-1">
+                <BrandLogo
+                  color="#750C24"
+                  textColor="#FFFFFF"
+                  subtextColor="#D6C7B8"
+                  size="md"
+                  showText={false}
+                />
               </div>
               <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B88A43]">
                 Acceso Restringido · Atelier Guayaquil
@@ -126,7 +130,7 @@ export function AtelierAdminPage() {
               </p>
             </div>
 
-            <form onSubmit={handleLogin} className="p-6 space-y-4">
+            <form onSubmit={handleLogin} autoComplete="off" className="p-6 space-y-4">
               <div>
                 <label
                   htmlFor="modista-user"
@@ -140,7 +144,7 @@ export function AtelierAdminPage() {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="modista@fashiongaesit.ec"
+                  autoComplete="off" placeholder="modista@fashiongaesit.ec"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[14px] text-[#292329] focus-visible:outline-2 focus-visible:outline-[#750C24]"
                 />
               </div>
@@ -159,7 +163,7 @@ export function AtelierAdminPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••"
+                    autoComplete="new-password" placeholder="••••••••••"
                     className="w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/40 text-[14px] text-[#292329] focus-visible:outline-2 focus-visible:outline-[#750C24]"
                   />
                   <button
@@ -289,9 +293,13 @@ export function AtelierAdminPage() {
       <header className="bg-[#292329] text-white border-b border-[#B88A43]/40 sticky top-0 z-30">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-[#750C24] border border-[#B88A43] flex items-center justify-center shrink-0">
-              <Scissors className="w-5 h-5 text-[#B88A43]" />
-            </div>
+            <BrandLogo
+              color="#750C24"
+              textColor="#FFFFFF"
+              subtextColor="#B88A43"
+              size="sm"
+              showText={false}
+            />
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B88A43]">
                 Gestión Interna del Atelier · Sesion Activa: Modista
