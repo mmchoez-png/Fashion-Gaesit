@@ -190,7 +190,7 @@ export default function App() {
   const totalCartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF8F4] text-[#292329]">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#FFF8F4] text-[#292329]">
       <Navbar
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
