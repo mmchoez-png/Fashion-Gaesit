@@ -11,6 +11,10 @@ import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { ProductQuickViewModal } from './components/ProductQuickViewModal';
 import { FloatingAtelierWidget } from './components/FloatingAtelierWidget';
+import { MyAccountModal } from './components/MyAccountModal';
+import { FabricSwatchModal } from './components/FabricSwatchModal';
+import { AtelierAdminModal } from './components/AtelierAdminModal';
+import { useStore } from './context/StoreContext';
 import {
   ArticleModal,
   ModistaModal,
@@ -28,11 +32,14 @@ import {
 const CART_STORAGE_KEY = 'fashion_gaesit_cart_v1';
 
 export default function App() {
+  const { pushToast } = useStore();
+
   const [selectedCategory, setSelectedCategory] =
     useState<GarmentCategory>('Todas');
   const [selectedSize, setSelectedSize] = useState<'ALL' | GarmentSize>('ALL');
   const [atelierPreselectedType, setAtelierPreselectedType] =
     useState<AtelierGarmentType>('Blusa Envolvente');
+  const [atelierPreselectedTextile, setAtelierPreselectedTextile] = useState<string | null>(null);
   const [prefilledMeasurements, setPrefilledMeasurements] = useState<{
     bust: number;
     waist: number;
@@ -57,6 +64,13 @@ export default function App() {
   }, [cartItems]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isFabricModalOpen, setIsFabricModalOpen] = useState(false);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [accountModalState, setAccountModalState] = useState<{
+    isOpen: boolean;
+    tab: 'orders' | 'profile';
+  }>({ isOpen: false, tab: 'orders' });
+
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
   const [activeArticle, setActiveArticle] = useState<BlogArticle | null>(null);
@@ -64,6 +78,17 @@ export default function App() {
   const [policyTopic, setPolicyTopic] = useState<'reajustes' | 'envios' | null>(
     null
   );
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        setIsAdminModalOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -94,11 +119,21 @@ export default function App() {
         },
       ];
     });
+    pushToast({
+      title: 'Agregado a tu bolsa',
+      description: `${product.name} — Talla ${chosenSize}`,
+      variant: 'success',
+    });
   };
 
   const handleAddBespokeToCart = (item: CartItem) => {
     setCartItems((prev) => [...prev, item]);
     setIsCartOpen(true);
+    pushToast({
+      title: 'Diseño a medida añadido',
+      description: item.name,
+      variant: 'success',
+    });
   };
 
   const handleCustomizeProduct = (product: Product) => {
@@ -148,6 +183,9 @@ export default function App() {
       <Navbar
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
+        onOpenAccount={(tab = 'orders') =>
+          setAccountModalState({ isOpen: true, tab })
+        }
         onNavigateAtelier={() => scrollToSection('atelier')}
       />
 
@@ -167,10 +205,12 @@ export default function App() {
           onAddToCart={handleAddToCart}
           onCustomizeProduct={handleCustomizeProduct}
           onQuickView={setQuickViewProduct}
+          onOpenFabricSwatches={() => setIsFabricModalOpen(true)}
         />
 
         <AtelierSection
           preselectedType={atelierPreselectedType}
+          preselectedTextile={atelierPreselectedTextile}
           prefilledMeasurements={prefilledMeasurements}
           onAddBespokeToCart={handleAddBespokeToCart}
         />
@@ -189,6 +229,7 @@ export default function App() {
         onSelectCategory={setSelectedCategory}
         onOpenPolicyModal={setPolicyTopic}
         onOpenModistaModal={() => setIsModistaOpen(true)}
+        onOpenAdminModal={() => setIsAdminModalOpen(true)}
       />
 
       <CartDrawer
@@ -198,6 +239,16 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearCart={() => setCartItems([])}
+      />
+
+      <MyAccountModal
+        isOpen={accountModalState.isOpen}
+        initialTab={accountModalState.tab}
+        onClose={() =>
+          setAccountModalState((prev) => ({ ...prev, isOpen: false }))
+        }
+        onApplyMeasurementsToCatalog={handleApplySizeFromCalculator}
+        onApplyMeasurementsToAtelier={handleBookCustomFromCalculator}
       />
 
       <ProductQuickViewModal
@@ -223,8 +274,22 @@ export default function App() {
         onClose={() => setPolicyTopic(null)}
       />
 
+      <FabricSwatchModal
+        isOpen={isFabricModalOpen}
+        onClose={() => setIsFabricModalOpen(false)}
+        onSelectTextileForAtelier={(textileName) => {
+          setAtelierPreselectedTextile(textileName);
+          scrollToSection('atelier');
+        }}
+      />
+
+      <AtelierAdminModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+      />
+
       <FloatingAtelierWidget
-        onOpenCalculator={() => scrollToSection('guia-tallas')}
+        onOpenCalculator={() => scrollToSection('calculadora')}
         onOpenAtelier={() => scrollToSection('atelier')}
         onOpenModista={() => setIsModistaOpen(true)}
       />

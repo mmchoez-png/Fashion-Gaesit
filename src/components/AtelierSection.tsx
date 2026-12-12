@@ -7,10 +7,12 @@ import {
   type AtelierGarmentType,
   type CartItem,
 } from '../data/catalog';
-import { Check, Sparkles, Clock, Scissors } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { Check, Sparkles, Clock, Scissors, UserCheck } from 'lucide-react';
 
 interface AtelierSectionProps {
   preselectedType: AtelierGarmentType;
+  preselectedTextile?: string | null;
   prefilledMeasurements?: { bust: number; waist: number; hip: number } | null;
   onAddBespokeToCart: (item: CartItem) => void;
 }
@@ -38,9 +40,12 @@ const STEPS = [
 
 export function AtelierSection({
   preselectedType,
+  preselectedTextile,
   prefilledMeasurements,
   onAddBespokeToCart,
 }: AtelierSectionProps) {
+  const { clientProfile } = useStore();
+
   const [garmentType, setGarmentType] =
     useState<AtelierGarmentType>(preselectedType);
   const [textileName, setTextileName] = useState<string>(
@@ -52,9 +57,15 @@ export function AtelierSection({
   const [measureMode, setMeasureMode] = useState<'web' | 'cita' | 'video'>(
     'web'
   );
-  const [bustCm, setBustCm] = useState<string>('104');
-  const [waistCm, setWaistCm] = useState<string>('88');
-  const [hipCm, setHipCm] = useState<string>('114');
+  const [bustCm, setBustCm] = useState<string>(() =>
+    clientProfile ? String(clientProfile.bust) : '104'
+  );
+  const [waistCm, setWaistCm] = useState<string>(() =>
+    clientProfile ? String(clientProfile.waist) : '88'
+  );
+  const [hipCm, setHipCm] = useState<string>(() =>
+    clientProfile ? String(clientProfile.hip) : '114'
+  );
   const [notes, setNotes] = useState<string>('');
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
@@ -70,12 +81,22 @@ export function AtelierSection({
   }, [preselectedType]);
 
   useEffect(() => {
+    if (preselectedTextile) {
+      setTextileName(preselectedTextile);
+    }
+  }, [preselectedTextile]);
+
+  useEffect(() => {
     if (prefilledMeasurements) {
       setBustCm(String(prefilledMeasurements.bust));
       setWaistCm(String(prefilledMeasurements.waist));
       setHipCm(String(prefilledMeasurements.hip));
+    } else if (clientProfile) {
+      setBustCm(String(clientProfile.bust));
+      setWaistCm(String(clientProfile.waist));
+      setHipCm(String(clientProfile.hip));
     }
-  }, [prefilledMeasurements]);
+  }, [prefilledMeasurements, clientProfile]);
 
   const currentGarment =
     ATELIER_GARMENTS.find((g) => g.type === garmentType) ?? ATELIER_GARMENTS[0];
@@ -305,57 +326,65 @@ export function AtelierSection({
 
             {/* Medidas rápidas si elige Web */}
             {measureMode === 'web' && (
-              <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-[#FFF8F4] border border-[#B88A43]/30">
-                <div>
-                  <label
-                    htmlFor="atelier-bust"
-                    className="block text-[12px] font-semibold text-[#292329] mb-1"
-                  >
-                    Busto (cm)
-                  </label>
-                  <input
-                    id="atelier-bust"
-                    type="number"
-                    min={75}
-                    max={160}
-                    value={bustCm}
-                    onChange={(e) => setBustCm(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md bg-white border border-[#B88A43]/40 text-[14px] text-[#292329] tabular-nums focus-visible:outline-2 focus-visible:outline-[#750C24]"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="atelier-waist"
-                    className="block text-[12px] font-semibold text-[#292329] mb-1"
-                  >
-                    Cintura (cm)
-                  </label>
-                  <input
-                    id="atelier-waist"
-                    type="number"
-                    min={60}
-                    max={150}
-                    value={waistCm}
-                    onChange={(e) => setWaistCm(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md bg-white border border-[#B88A43]/40 text-[14px] text-[#292329] tabular-nums focus-visible:outline-2 focus-visible:outline-[#750C24]"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="atelier-hip"
-                    className="block text-[12px] font-semibold text-[#292329] mb-1"
-                  >
-                    Cadera (cm)
-                  </label>
-                  <input
-                    id="atelier-hip"
-                    type="number"
-                    min={85}
-                    max={170}
-                    value={hipCm}
-                    onChange={(e) => setHipCm(e.target.value)}
-                    className="w-full px-3 py-2 rounded-md bg-white border border-[#B88A43]/40 text-[14px] text-[#292329] tabular-nums focus-visible:outline-2 focus-visible:outline-[#750C24]"
-                  />
+              <div className="p-4 rounded-xl bg-[#FFF8F4] border border-[#B88A43]/30 space-y-2.5">
+                {clientProfile && (
+                  <p className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#750C24]">
+                    <UserCheck className="w-3.5 h-3.5" />
+                    Medidas guardadas de {clientProfile.name} aplicadas automáticamente
+                  </p>
+                )}
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label
+                      htmlFor="atelier-bust"
+                      className="block text-[12px] font-semibold text-[#292329] mb-1"
+                    >
+                      Busto (cm)
+                    </label>
+                    <input
+                      id="atelier-bust"
+                      type="number"
+                      min={75}
+                      max={160}
+                      value={bustCm}
+                      onChange={(e) => setBustCm(e.target.value)}
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#B88A43]/40 text-[14px] text-[#292329] tabular-nums focus-visible:outline-2 focus-visible:outline-[#750C24]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="atelier-waist"
+                      className="block text-[12px] font-semibold text-[#292329] mb-1"
+                    >
+                      Cintura (cm)
+                    </label>
+                    <input
+                      id="atelier-waist"
+                      type="number"
+                      min={60}
+                      max={150}
+                      value={waistCm}
+                      onChange={(e) => setWaistCm(e.target.value)}
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#B88A43]/40 text-[14px] text-[#292329] tabular-nums focus-visible:outline-2 focus-visible:outline-[#750C24]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="atelier-hip"
+                      className="block text-[12px] font-semibold text-[#292329] mb-1"
+                    >
+                      Cadera (cm)
+                    </label>
+                    <input
+                      id="atelier-hip"
+                      type="number"
+                      min={85}
+                      max={170}
+                      value={hipCm}
+                      onChange={(e) => setHipCm(e.target.value)}
+                      className="w-full px-3 py-2 rounded-md bg-white border border-[#B88A43]/40 text-[14px] text-[#292329] tabular-nums focus-visible:outline-2 focus-visible:outline-[#750C24]"
+                    />
+                  </div>
                 </div>
               </div>
             )}

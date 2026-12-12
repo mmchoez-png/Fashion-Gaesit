@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ShoppingBag, Menu, X } from 'lucide-react';
+import { ShoppingBag, Menu, X, User } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { useStore } from '../context/StoreContext';
 
 interface NavbarProps {
   cartCount: number;
   onOpenCart: () => void;
+  onOpenAccount: (tab?: 'orders' | 'profile') => void;
   onNavigateAtelier: () => void;
 }
 
@@ -19,9 +21,11 @@ const NAV_LINKS = [
 export function Navbar({
   cartCount,
   onOpenCart,
+  onOpenAccount,
   onNavigateAtelier,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { orders, clientProfile } = useStore();
 
   const handleLinkClick = () => {
     setMobileOpen(false);
@@ -54,8 +58,25 @@ export function Navbar({
           ))}
         </nav>
 
-        {/* Zone 3: Bag Counter + Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Account + Bag Counter + Primary Action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onOpenAccount('orders')}
+            aria-label="Mis pedidos y medidas guardadas"
+            className="inline-flex items-center gap-2 h-11 px-3 rounded-lg border border-[#B88A43]/30 bg-white text-[#292329] hover:border-[#750C24] hover:bg-[#F3D9DF]/40 transition-colors duration-150 cursor-pointer text-[13px] font-medium"
+          >
+            <User className="w-4 h-4 text-[#750C24]" strokeWidth={1.85} />
+            <span className="hidden md:inline max-w-[110px] truncate">
+              {clientProfile ? clientProfile.name.split(' ')[0] : 'Mis Pedidos'}
+            </span>
+            {orders.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-[#F3D9DF] text-[#750C24] text-[11px] font-semibold tabular-nums">
+                {orders.length}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onOpenCart}
@@ -109,7 +130,17 @@ export function Navbar({
               </a>
             ))}
           </nav>
-          <div className="pt-2 border-t border-[#B88A43]/20">
+          <div className="pt-2 border-t border-[#B88A43]/20 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenAccount('orders');
+              }}
+              className="w-full py-2.5 px-4 rounded-lg bg-white border border-[#B88A43]/40 text-[#292329] text-sm font-semibold text-center cursor-pointer"
+            >
+              Mis Pedidos y Medidas ({orders.length})
+            </button>
             <button
               type="button"
               onClick={() => {

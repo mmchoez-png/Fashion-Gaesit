@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   calculateRecommendedSize,
   SIZE_CHART,
   type GarmentSize,
 } from '../data/catalog';
-import { Ruler, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { Ruler, ArrowRight, CheckCircle2, BookmarkCheck } from 'lucide-react';
 
 interface SizeCalculatorSectionProps {
   onApplySizeFilter: (
@@ -22,18 +23,50 @@ export function SizeCalculatorSection({
   onApplySizeFilter,
   onBookCustomMeasurements,
 }: SizeCalculatorSectionProps) {
-  const [bust, setBust] = useState<string>('105');
-  const [waist, setWaist] = useState<string>('89');
-  const [hip, setHip] = useState<string>('115');
+  const { clientProfile, saveClientProfile } = useStore();
+
+  const [bust, setBust] = useState<string>(() =>
+    clientProfile ? String(clientProfile.bust) : '105'
+  );
+  const [waist, setWaist] = useState<string>(() =>
+    clientProfile ? String(clientProfile.waist) : '89'
+  );
+  const [hip, setHip] = useState<string>(() =>
+    clientProfile ? String(clientProfile.hip) : '115'
+  );
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState(() =>
-    calculateRecommendedSize(105, 89, 115)
+    calculateRecommendedSize(
+      clientProfile ? clientProfile.bust : 105,
+      clientProfile ? clientProfile.waist : 89,
+      clientProfile ? clientProfile.hip : 115
+    )
   );
   const [activeMeasurements, setActiveMeasurements] = useState({
-    bust: 105,
-    waist: 89,
-    hip: 115,
+    bust: clientProfile ? clientProfile.bust : 105,
+    waist: clientProfile ? clientProfile.waist : 89,
+    hip: clientProfile ? clientProfile.hip : 115,
   });
+
+  useEffect(() => {
+    if (clientProfile) {
+      setBust(String(clientProfile.bust));
+      setWaist(String(clientProfile.waist));
+      setHip(String(clientProfile.hip));
+      setActiveMeasurements({
+        bust: clientProfile.bust,
+        waist: clientProfile.waist,
+        hip: clientProfile.hip,
+      });
+      setResult(
+        calculateRecommendedSize(
+          clientProfile.bust,
+          clientProfile.waist,
+          clientProfile.hip
+        )
+      );
+    }
+  }, [clientProfile]);
 
   const handleCalculate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +94,18 @@ export function SizeCalculatorSection({
     setError(null);
     setActiveMeasurements({ bust: b, waist: w, hip: h });
     setResult(calculateRecommendedSize(b, w, h));
+  };
+
+  const handleQuickSaveProfile = () => {
+    saveClientProfile({
+      name: clientProfile?.name || 'Clienta Fashion Gaesit',
+      phone: clientProfile?.phone || '',
+      bust: activeMeasurements.bust,
+      waist: activeMeasurements.waist,
+      hip: activeMeasurements.hip,
+      recommendedSize: result.size,
+      updatedAt: new Date().toISOString(),
+    });
   };
 
   return (
@@ -231,16 +276,25 @@ export function SizeCalculatorSection({
               </div>
 
               {/* Acciones directas */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() =>
                     onApplySizeFilter(result.size, activeMeasurements)
                   }
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#750C24] text-white text-[13.5px] font-semibold hover:bg-[#5C081B] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#750C24] text-white text-[13px] font-semibold hover:bg-[#5C081B] transition-colors cursor-pointer"
                 >
-                  <span>Filtrar catálogo en Talla {result.size}</span>
+                  <span>Filtrar Talla {result.size}</span>
                   <ArrowRight className="w-4 h-4 text-[#B88A43]" strokeWidth={2} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleQuickSaveProfile}
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg bg-[#FFF8F4] border border-[#B88A43]/50 text-[#750C24] text-[13px] font-semibold hover:bg-[#F3D9DF] transition-colors cursor-pointer"
+                >
+                  <BookmarkCheck className="w-4 h-4" />
+                  <span>Guardar medidas en perfil</span>
                 </button>
 
                 {result.suggestAtelier && (
@@ -251,7 +305,7 @@ export function SizeCalculatorSection({
                     }
                     className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg bg-white border border-[#B88A43]/50 text-[#292329] text-[13px] font-semibold hover:bg-[#F3D9DF] transition-colors cursor-pointer"
                   >
-                    <span>Usar medidas en Atelier</span>
+                    <span>Usar en Atelier</span>
                   </button>
                 )}
               </div>

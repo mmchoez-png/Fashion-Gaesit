@@ -6,12 +6,14 @@ interface FooterProps {
   onSelectCategory: (cat: GarmentCategory) => void;
   onOpenPolicyModal: (topic: 'reajustes' | 'envios') => void;
   onOpenModistaModal: () => void;
+  onOpenAdminModal: () => void;
 }
 
 export function Footer({
   onSelectCategory,
   onOpenPolicyModal,
   onOpenModistaModal,
+  onOpenAdminModal,
 }: FooterProps) {
   const handleCatalogJump = (cat: GarmentCategory) => {
     onSelectCategory(cat);
@@ -175,7 +177,10 @@ export function Footer({
       <div className="bg-[#292329] text-white/80 py-5">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px]">
           <p>© {new Date().getFullYear()} Fashion Gaesit · Guayaquil, Ecuador.</p>
-          <p className="text-[#B88A43] font-medium">Tallas reales M–XXL y patronaje artesanal a medida.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-[#B88A43] font-medium">Tallas reales M–XXL y patronaje artesanal a medida.</p>
+            <button type="button" onClick={onOpenAdminModal} className="text-white/60 hover:text-white underline underline-offset-2 cursor-pointer">Panel del Taller (Modista)</button>
+          </div>
         </div>
       </div>
     </footer>
