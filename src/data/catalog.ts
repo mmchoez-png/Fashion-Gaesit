@@ -64,8 +64,8 @@ export interface Testimonial {
 }
 
 export const HERO_IMAGES = {
-  main: '/src/assets/images/hero_editorial_curvy_1794603525910.jpg',
-  atelier: '/src/assets/images/hero_atelier_craft_1794603527086.jpg',
+  main: './assets/images/hero_editorial_curvy_1794603525910.jpg',
+  atelier: './assets/images/hero_atelier_craft_1794603527086.jpg',
 };
 
 export const PRODUCTS: Product[] = [
@@ -76,7 +76,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Lino orgánico lavado 100% respirable',
     price: 42.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_blusa_lino_1794603526377.jpg',
+    image: './assets/images/prod_blusa_lino_1794603526377.jpg',
     fitNote: 'Cruce ajustable en cintura con manga mariposa que estiliza brazos y busto.',
     atelierType: 'Blusa Envolvente',
   },
@@ -87,7 +87,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Viscosa fresca de caída fluida',
     price: 38.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_blusa_terracota_1794603527573.jpg',
+    image: './assets/images/prod_blusa_terracota_1794603527573.jpg',
     fitNote: 'Escote lágrima sutil y manga abullonada con elástico suave que no marca.',
     atelierType: 'Blusa Envolvente',
   },
@@ -98,7 +98,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Lino estructural con pinzas delanteras',
     price: 54.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_pantalon_petroleo_1794603527691.jpg',
+    image: './assets/images/prod_pantalon_petroleo_1794603527691.jpg',
     fitNote: 'Patronaje para caderas curvas: cintura alta anatómica sin abertura en la espalda.',
     atelierType: 'Pantalón Tiro Alto',
   },
@@ -109,7 +109,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Sarga de viscosa y lino anti-arrugas',
     price: 52.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_pantalon_arena_1794603527751.jpg',
+    image: './assets/images/prod_pantalon_arena_1794603527751.jpg',
     imageClassName: 'object-[16%_20%] scale-[1.82] origin-[16%_20%]',
     fitNote: 'Pretina limpia frontal con ajuste elástico oculto posterior para máxima comodidad.',
     atelierType: 'Pantalón Tiro Alto',
@@ -121,7 +121,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Viscosa bambú fresca de movimiento ligero',
     price: 68.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_vestido_salvia_1794603528809.jpg',
+    image: './assets/images/prod_vestido_salvia_1794603528809.jpg',
     fitNote: 'Largo midi favorecedor con pinzas en busto para evitar aberturas indeseadas.',
     atelierType: 'Vestido Fluido',
   },
@@ -132,7 +132,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Lino artesanal con forro suave de algodón',
     price: 74.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_vestido_terracota_1794603529442.jpg',
+    image: './assets/images/prod_vestido_terracota_1794603529442.jpg',
     fitNote: 'Corte princesa entallado hasta la cintura y falda en A con bolsillos ocultos.',
     atelierType: 'Vestido Fluido',
   },
@@ -143,7 +143,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Licra colombiana UPF 50+ doble forro',
     price: 58.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_banador_petroleo_1794603530192.jpg',
+    image: './assets/images/prod_banador_petroleo_1794603530192.jpg',
     fitNote: 'Copas internas removibles, tirantes anchos de soporte y drapeado abdominal suave.',
     atelierType: 'Traje de Baño',
   },
@@ -154,7 +154,7 @@ export const PRODUCTS: Product[] = [
     textile: 'Gasa de lino rayada + top licra UV',
     price: 62.0,
     sizes: ['M', 'L', 'XL', 'XXL'],
-    image: '/src/assets/images/prod_kaftan_playa_1794603529929.jpg',
+    image: './assets/images/prod_kaftan_playa_1794603529929.jpg',
     fitNote: 'Caída holgada que refresca bajo el sol ecuatoriano y estiliza la silueta.',
     atelierType: 'Traje de Baño',
   },
@@ -361,7 +361,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: '¿Cómo elegir la blusa femenina ideal según tu tipo de cuerpo?',
     summary:
       'Descubre qué escotes, largos de manga y caídas textiles equilibran tus hombros, busto y cintura con naturalidad y frescura.',
-    image: '/src/assets/images/blog_blusas_silueta_1794603530475.jpg',
+    image: './assets/images/blog_blusas_silueta_1794603530475.jpg',
     sections: [
       {
         heading: 'Escotes que armonizan el busto',
@@ -381,7 +381,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'Ventajas de mandar a hacer tu ropa a la medida frente a tallas masivas',
     summary:
       'Por qué los moldes industriales suelen fallar en siluetas latinas y cómo el patronaje personalizado transforma tu postura y comodidad.',
-    image: '/src/assets/images/blog_confeccion_medida_1794603531299.jpg',
+    image: './assets/images/blog_confeccion_medida_1794603531299.jpg',
     sections: [
       {
         heading: 'Adiós al espacio vacío en la cintura',
@@ -401,7 +401,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'Guía práctica para tomar tus medidas en casa y cuidar telas delicadas',
     summary:
       'Aprende a usar la cinta métrica en centímetros sin apretar demasiado y prolonga la vida útil de tu lino, viscosa y licra UV.',
-    image: '/src/assets/images/blog_medidas_telas_1794603533276.jpg',
+    image: './assets/images/blog_medidas_telas_1794603533276.jpg',
     sections: [
       {
         heading: 'Cómo medir busto, cintura y cadera en cm',
